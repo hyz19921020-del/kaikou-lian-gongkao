@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071a35" />
+  <title>开口练 · 公考面试 AI 陪练</title>
+  <style>
+    :root {
+      --navy: #071a35;
+      --navy-2: #102a4d;
+      --blue: #1f7aff;
+      --blue-soft: #eaf3ff;
+      --mint: #dff8ee;
+      --mint-strong: #1d9b78;
+      --gold: #f6b54c;
+      --ink: #132238;
+      --muted: #718096;
+      --line: #e7edf5;
+      --bg: #f5f7fb;
+      --white: #ffffff;
+      --danger: #e56c64;
+      --shadow: 0 12px 32px rgba(7, 26, 53, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    body { display: flex; justify-content: center; }
+    button, input { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    .app-shell { width: 100%; max-width: 460px; min-height: 100vh; background: var(--bg); position: relative; overflow: hidden; }
+    .topbar { background: linear-gradient(150deg, var(--navy) 0%, var(--navy-2) 100%); color: var(--white); padding: 18px 20px 22px; border-radius: 0 0 28px 28px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #6ec4ff, #6ef0c0); color: var(--navy); font-weight: 800; box-shadow: 0 8px 18px rgba(110, 240, 192, .25); }
+    .brand-text strong { display: block; font-size: 16px; letter-spacing: .5px; }
+    .brand-text span { display: block; color: #a9b8cf; font-size: 11px; margin-top: 1px; }
+    .profile-chip { display: flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 6px 9px 6px 6px; background: rgba(255,255,255,.08); color: #dfe9f6; font-size: 12px; }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #ffd89a; color: #75470a; font-weight: 800; }
+    .hero { padding-top: 23px; display: flex; justify-content: space-between; gap: 16px; }
+    .hero-copy { max-width: 265px; }
+    .eyebrow { color: #83d6ff; font-size: 12px; letter-spacing: .4px; font-weight: 700; }
+    .hero h1 { margin: 7px 0 8px; font-size: 27px; line-height: 1.2; letter-spacing: -1px; }
+    .hero p { margin: 0; color: #b8c7db; font-size: 13px; line-height: 1.65; }
+    .streak-card { min-width: 92px; align-self: end; padding: 12px 12px 11px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); border-radius: 18px; }
+    .streak-card span { color: #a9b8cf; font-size: 11px; }
+    .streak-card strong { display: block; font-size: 28px; line-height: 1.1; color: #fff0bd; margin-top: 5px; }
+    .content { padding: 18px 16px 92px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 8px 3px 11px; }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .section-heading button { color: var(--blue); background: transparent; padding: 0; font-size: 12px; }
+    .practice-card { background: var(--white); border: 1px solid rgba(232, 238, 246, .95); border-radius: 23px; padding: 17px; box-shadow: var(--shadow); }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 9px; background: var(--blue-soft); color: #3977cc; font-size: 11px; font-weight: 700; }
+    .tag.green { background: var(--mint); color: #1d8568; }
+    .tag.gold { background: #fff4df; color: #a86e1b; }
+    .question-index { color: #9ba9bb; font-size: 11px; }
+    .question-text { margin: 18px 0 17px; font-size: 18px; line-height: 1.65; letter-spacing: -.3px; font-weight: 760; }
+    .source-line { margin: -7px 0 14px; color: #93a1b3; font-size: 10px; line-height: 1.5; }
+    .source-line a { color: #648cc0; text-decoration: none; }
+    .tip { background: #f8fafc; border-radius: 14px; padding: 11px 12px; display: flex; gap: 9px; align-items: flex-start; color: #607085; font-size: 12px; line-height: 1.55; }
+    .tip-icon { color: var(--gold); font-size: 15px; line-height: 1.2; }
+    .primary-btn { width: 100%; margin-top: 15px; padding: 13px 16px; border-radius: 14px; background: var(--blue); color: white; font-weight: 760; box-shadow: 0 8px 16px rgba(31, 122, 255, .2); transition: transform .15s ease, box-shadow .15s ease; }
+    .primary-btn:active { transform: translateY(1px); box-shadow: none; }
+    .secondary-btn { width: 100%; padding: 12px 16px; border-radius: 14px; background: #eff5ff; color: #3677cb; font-weight: 700; }
+    .question-list { display: grid; gap: 10px; margin-top: 15px; }
+    .bank-item { background: var(--white); border: 1px solid var(--line); border-radius: 17px; padding: 14px; text-align: left; box-shadow: 0 8px 20px rgba(7,26,53,.04); }
+    .bank-item:active { transform: translateY(1px); }
+    .bank-item-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .bank-item-title { margin: 9px 0 7px; color: var(--ink); font-size: 14px; font-weight: 750; line-height: 1.55; }
+    .bank-item-source { color: #95a2b2; font-size: 10px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat-card { background: var(--white); border: 1px solid var(--line); border-radius: 17px; padding: 13px 11px; }
+    .stat-card span { color: var(--muted); font-size: 11px; }
+    .stat-card strong { display: block; margin-top: 7px; font-size: 20px; letter-spacing: -.5px; }
+    .stat-card small { display: block; margin-top: 4px; color: var(--mint-strong); font-size: 10px; }
+    .tabbar { position: fixed; z-index: 20; bottom: 0; width: 100%; max-width: 460px; height: 74px; padding: 9px 18px calc(8px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(255,255,255,.94); backdrop-filter: blur(18px); border-top: 1px solid rgba(225, 231, 240, .9); }
+    .tab { background: transparent; color: #9aa7b7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; }
+    .tab .tab-icon { font-size: 19px; line-height: 1; }
+    .tab.active { color: var(--blue); font-weight: 700; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .subpage-head { background: var(--navy); color: var(--white); padding: 17px 18px 21px; border-radius: 0 0 24px 24px; }
+    .back-row { display: flex; align-items: center; gap: 10px; }
+    .back-btn { color: #d9e5f4; background: transparent; font-size: 22px; line-height: 1; padding: 0; }
+    .subpage-head h2 { margin: 0; font-size: 18px; }
+    .subpage-head p { margin: 7px 0 0 31px; color: #aabbd2; font-size: 12px; }
+    .prep-card { margin-top: 17px; background: var(--white); border-radius: 22px; padding: 19px; box-shadow: var(--shadow); }
+    .prep-progress { height: 7px; background: #edf2f8; border-radius: 99px; overflow: hidden; margin: 14px 0 20px; }
+    .prep-progress span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #68c9ff, #4d8dff); border-radius: inherit; transition: width .9s linear; }
+    .prep-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .prep-timer { text-align: center; font-size: 60px; font-weight: 800; letter-spacing: -2px; color: var(--navy); margin: 13px 0 18px; }
+    .answer-shell { padding: 18px 16px 100px; }
+    .live-question { background: var(--white); border-radius: 18px; padding: 15px 16px; border: 1px solid var(--line); line-height: 1.65; font-weight: 700; font-size: 16px; }
+    .record-panel { background: var(--white); border-radius: 22px; padding: 18px; margin-top: 14px; box-shadow: var(--shadow); text-align: center; }
+    .record-status { color: var(--muted); font-size: 12px; min-height: 17px; }
+    .record-timer { margin: 9px 0 17px; color: var(--navy); font-size: 38px; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .record-btn { width: 104px; height: 104px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #58a0ff 0 31%, #2d7dfa 32% 100%); color: white; box-shadow: 0 12px 26px rgba(31, 122, 255, .28), inset 0 0 0 8px rgba(255,255,255,.17); font-size: 14px; font-weight: 800; user-select: none; touch-action: none; }
+    .record-btn.recording { background: radial-gradient(circle at 50% 45%, #ff8c8c 0 31%, #e96666 32% 100%); box-shadow: 0 12px 26px rgba(229, 108, 100, .3), inset 0 0 0 8px rgba(255,255,255,.17); }
+    .record-helper { margin-top: 14px; color: #98a6b7; font-size: 11px; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+    .outline-btn { border: 1px solid #dbe6f3; background: white; color: #55708e; border-radius: 12px; padding: 11px 10px; font-size: 12px; font-weight: 700; }
+    .file-input { display: none; }
+    .result-summary { background: linear-gradient(145deg, var(--navy), #163b68); color: white; border-radius: 22px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; box-shadow: var(--shadow); }
+    .result-summary p { margin: 0; color: #adc1da; font-size: 12px; }
+    .result-summary h2 { margin: 7px 0 4px; font-size: 21px; }
+    .result-summary small { color: #b8d9ff; font-size: 11px; }
+    .score-ring { width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#6fd8bd 0 78%, rgba(255,255,255,.16) 78% 100%); position: relative; }
+    .score-ring::before { content: ""; position: absolute; inset: 7px; border-radius: inherit; background: #163b68; }
+    .score-ring strong { position: relative; z-index: 1; font-size: 27px; }
+    .score-ring span { position: relative; z-index: 1; font-size: 10px; margin-left: 2px; color: #b8d9ff; }
+    .feedback-card { background: white; border-radius: 20px; padding: 17px; margin-top: 14px; border: 1px solid var(--line); }
+    .feedback-card h3 { margin: 0 0 14px; font-size: 15px; }
+    .dimension { margin-top: 13px; }
+    .dimension-head { display: flex; justify-content: space-between; font-size: 12px; color: #596b82; }
+    .dimension-head strong { color: var(--ink); }
+    .bar { height: 7px; border-radius: 99px; background: #edf2f7; overflow: hidden; margin-top: 7px; }
+    .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #68c9ff, #4c8eff); }
+    .evidence-list { display: grid; gap: 10px; }
+    .evidence { padding: 11px 12px; border-radius: 13px; font-size: 12px; line-height: 1.65; }
+    .evidence.good { background: #effaf6; color: #287f65; }
+    .evidence.warn { background: #fff6e7; color: #89652a; }
+    .evidence b { display: block; margin-bottom: 2px; font-size: 11px; }
+    .transcript { color: #5e7087; background: #f8fafc; border-radius: 13px; padding: 12px; font-size: 12px; line-height: 1.75; }
+    .result-actions { display: grid; gap: 10px; margin-top: 15px; }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: 92px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: rgba(7,26,53,.92); color: white; padding: 10px 14px; border-radius: 999px; font-size: 12px; transition: .25s ease; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .small-note { color: #95a2b2; font-size: 11px; line-height: 1.6; margin-top: 12px; text-align: center; }
+    @media (min-width: 461px) {
+      .app-shell { min-height: 900px; box-shadow: 0 0 0 1px #e3e9f2, 0 18px 50px rgba(7, 26, 53, .08); }
+      .tabbar { left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="homeView" class="view active">
+      <header class="topbar">
+        <div class="topbar-row">
+          <div class="brand">
+            <div class="brand-mark">开</div>
+            <div class="brand-text"><strong>开口练</strong><span>公考面试 AI 陪练</span></div>
+          </div>
+          <div class="profile-chip"><span class="avatar">林</span><span>备考中</span></div>
+        </div>
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">STRUCTURED INTERVIEW · 2026</div>
+            <h1>今天，也开口练一道。</h1>
+            <p>先把答案说出来，再把问题改明白。每一次开口，都会留下进步。</p>
+          </div>
+          <div class="streak-card"><span>连续练习</span><strong>6</strong><span>天</span></div>
+        </div>
+      </header>
+      <div class="content">
+        <div class="section-heading"><h2>今日推荐</h2><button id="changeQuestionBtn">换一道</button></div>
+        <article class="practice-card">
+          <div class="meta-row"><div class="tag-row"><span class="tag">综合分析</span><span class="tag green">中等</span><span class="tag gold">10 分钟</span></div><span class="question-index" id="questionIndex">今日第 1 题</span></div>
+          <p class="question-text" id="questionText">有人说，年轻干部要“多做事、少说话”。对此，你怎么看？</p>
+          <div class="source-line" id="questionSource">来源加载中</div>
+          <div class="tip"><span class="tip-icon">✦</span><span>答题提示&nbsp; 先表明观点，再结合实际分析原因，最后给出可执行的行动建议。</span></div>
+          <button class="primary-btn" id="startBtn">开始答题</button>
+          <button class="secondary-btn" id="browseBtn" style="margin-top: 10px">自由选题</button>
+        </article>
+        <div class="section-heading" style="margin-top: 23px"><h2>你的练习轨迹</h2><button id="reportBtn">查看周报</button></div>
+        <div class="stat-grid">
+          <div class="stat-card"><span>本周答题</span><strong>12</strong><small>↑ 3 题</small></div>
+          <div class="stat-card"><span>平均分</span><strong>76.4</strong><small>↑ 4.8 分</small></div>
+          <div class="stat-card"><span>开口时长</span><strong>38′</strong><small>目标 60′</small></div>
+        </div>
+        <p class="small-note">演示版本使用示例题目和模拟点评，评分用于训练参考。</p>
+      </div>
+    </section>
+
+    <section id="bankView" class="view">
+      <header class="subpage-head">
+        <div class="back-row"><button class="back-btn" data-back>‹</button><h2>真题题库</h2></div>
+        <p>当前收录公开网络回忆版题目，题面以来源页面为准</p>
+      </header>
+      <div class="content">
+        <div class="tag-row"><span class="tag green" id="bankCount">11 道题</span><span class="tag">结构化面试</span></div>
+        <div class="question-list" id="questionList"></div>
+      </div>
+    </section>
+
+    <section id="prepView" class="view">
+      <header class="subpage-head">
+        <div class="back-row"><button class="back-btn" data-back>‹</button><h2>准备答题</h2></div>
+        <p>看清题目，先在脑中搭一遍结构</p>
+      </header>
+      <div class="content">
+        <article class="prep-card">
+          <div class="tag-row"><span class="tag">综合分析</span><span class="tag green">建议 2 分钟</span></div>
+          <p class="question-text" id="prepQuestionText">有人说，年轻干部要“多做事、少说话”。对此，你怎么看？</p>
+          <div class="prep-label"><span>准备倒计时</span><span id="prepHint">准备好后可直接开始</span></div>
+          <div class="prep-timer" id="prepTimer">30</div>
+          <div class="prep-progress"><span id="prepProgress"></span></div>
+          <button class="primary-btn" id="skipPrepBtn">直接开始答题</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="answerView" class="view">
+      <header class="subpage-head">
+        <div class="back-row"><button class="back-btn" data-back>‹</button><h2>正在答题</h2></div>
+        <p>保持自然表达，完成后查看逐句点评</p>
+      </header>
+      <div class="answer-shell">
+        <div class="live-question" id="liveQuestionText">有人说，年轻干部要“多做事、少说话”。对此，你怎么看？</div>
+        <div class="record-panel">
+          <div class="record-status" id="recordStatus">按住下方按钮开始说话</div>
+          <div class="record-timer" id="recordTimer">00:00</div>
+          <button class="record-btn" id="recordBtn">按住说话</button>
+          <div class="record-helper">松手结束本次录音，也可以上传已有录音</div>
+          <div class="action-row">
+            <button class="outline-btn" id="uploadBtn">上传录音</button>
+            <button class="outline-btn" id="finishBtn">完成答题</button>
+          </div>
+          <input id="audioInput" class="file-input" type="file" accept="audio/*" />
+        </div>
+      </div>
+    </section>
+
+    <section id="resultView" class="view">
+      <header class="subpage-head">
+        <div class="back-row"><button class="back-btn" data-back>‹</button><h2>答题报告</h2></div>
+        <p>把一个问题改明白，下一题就会更稳</p>
+      </header>
+      <div class="answer-shell">
+        <div class="result-summary">
+          <div><p>本次训练分</p><h2>结构完整，观点清楚</h2><small>评分置信度 82% · 用时 1′46″</small></div>
+          <div class="score-ring"><strong>78</strong><span>/100</span></div>
+        </div>
+        <div class="feedback-card">
+          <h3>六维表现</h3>
+          <div class="dimension"><div class="dimension-head"><span>审题与观点</span><strong>17 / 20</strong></div><div class="bar"><span style="width:85%"></span></div></div>
+          <div class="dimension"><div class="dimension-head"><span>内容要点与论证</span><strong>20 / 25</strong></div><div class="bar"><span style="width:80%"></span></div></div>
+          <div class="dimension"><div class="dimension-head"><span>结构与逻辑</span><strong>16 / 20</strong></div><div class="bar"><span style="width:80%"></span></div></div>
+          <div class="dimension"><div class="dimension-head"><span>对策可行性</span><strong>11 / 15</strong></div><div class="bar"><span style="width:73%"></span></div></div>
+          <div class="dimension"><div class="dimension-head"><span>语言表达</span><strong>10 / 15</strong></div><div class="bar"><span style="width:67%"></span></div></div>
+          <div class="dimension"><div class="dimension-head"><span>时间控制</span><strong>4 / 5</strong></div><div class="bar"><span style="width:80%"></span></div></div>
+        </div>
+        <div class="feedback-card">
+          <h3>这次答得怎么样</h3>
+          <div class="evidence-list">
+            <div class="evidence good"><b>做得好的地方</b>开头先回应了“多做事、少说话”的合理性，立场清晰，听众能快速抓住你的主要观点。</div>
+            <div class="evidence warn"><b>优先改进</b>中段分析偏概括，可以补充“少说空话、多做调研”和“在实践中形成闭环”的具体做法。</div>
+            <div class="evidence warn"><b>表达提醒</b>出现 4 次“我觉得”，可以用“我认为”“更重要的是”“落到行动上”替换，让语气更有层次。</div>
+          </div>
+        </div>
+        <div class="feedback-card">
+          <h3>语音转写</h3>
+          <div class="transcript">我认为这句话有一定道理。年轻干部确实要把主要精力放在解决问题上，少一些空谈。不过，多做事也要善于表达和总结……</div>
+        </div>
+        <div class="result-actions"><button class="primary-btn" id="retryBtn">再答一次</button><button class="secondary-btn" id="nextBtn">练下一道</button></div>
+        <p class="small-note">本报告为训练参考，不代表官方考官评分或录取预测。</p>
+      </div>
+    </section>
+
+    <nav class="tabbar">
+      <button class="tab active" data-tab="homeView"><span class="tab-icon">⌂</span><span>开口练</span></button>
+      <button class="tab" id="historyTab"><span class="tab-icon">◷</span><span>记录</span></button>
+      <button class="tab" id="profileTab"><span class="tab-icon">◎</span><span>我的</span></button>
+    </nav>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script src="./question-bank.js"></script>
+  <script>
+    const questions = window.questionBank || [];
+    let currentQuestion = 0;
+    let prepTimerId = null;
+    let prepSeconds = 30;
+    let recordTimerId = null;
+    let recordSeconds = 0;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    const $ = (selector) => document.querySelector(selector);
+    const views = ['homeView', 'bankView', 'prepView', 'answerView', 'resultView'];
+    function showView(id) {
+      views.forEach((view) => document.getElementById(view).classList.toggle('active', view === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toast(message) {
+      const el = $('#toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function updateQuestion() {
+      const q = questions[currentQuestion];
+      $('#questionText').textContent = q.text;
+      $('#prepQuestionText').textContent = q.text;
+      $('#liveQuestionText').textContent = q.text;
+      $('#questionIndex').textContent = `今日第 ${currentQuestion + 1} 题`;
+      $('#questionSource').innerHTML = `${q.sourceLabel} · <a href="${q.sourceUrl}" target="_blank" rel="noopener">查看来源</a>`;
+      document.querySelectorAll('.tag-row').forEach((row) => {
+        const tags = row.querySelectorAll('.tag');
+        if (tags.length > 0) tags[0].textContent = q.type;
+        if (tags.length > 1 && row.closest('.practice-card')) tags[1].textContent = q.level;
+        if (tags.length > 2 && row.closest('.practice-card')) tags[2].textContent = q.suggestedTime;
+      });
+    }
+    function renderQuestionBank() {
+      $('#bankCount').textContent = `${questions.length} 道题`;
+      $('#questionList').innerHTML = questions.map((q, index) => `
+        <button class="bank-item" data-question-index="${index}">
+          <div class="bank-item-top"><span class="tag">${q.type}</span><span class="question-index">${q.province} · ${q.year}</span></div>
+          <div class="bank-item-title">${q.text}</div>
+          <div class="bank-item-source">${q.sourceLabel}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-question-index]').forEach((button) => button.addEventListener('click', () => {
+        currentQuestion = Number(button.dataset.questionIndex);
+        updateQuestion();
+        showView('homeView');
+        toast('已选中这道真题');
+      }));
+    }
+    function startPreparation() {
+      prepSeconds = 30;
+      $('#prepTimer').textContent = prepSeconds;
+      $('#prepProgress').style.width = '100%';
+      $('#prepHint').textContent = '准备好后可直接开始';
+      showView('prepView');
+      clearInterval(prepTimerId);
+      prepTimerId = setInterval(() => {
+        prepSeconds -= 1;
+        $('#prepTimer').textContent = prepSeconds;
+        $('#prepProgress').style.width = `${Math.max(0, (prepSeconds / 30) * 100)}%`;
+        if (prepSeconds <= 0) {
+          clearInterval(prepTimerId);
+          $('#prepHint').textContent = '准备时间结束，可以开始答题';
+          toast('准备时间结束，可以开始答题');
+        }
+      }, 1000);
+    }
+    function resetRecorder() {
+      clearInterval(recordTimerId);
+      recordSeconds = 0;
+      $('#recordTimer').textContent = '00:00';
+      $('#recordStatus').textContent = '按住下方按钮开始说话';
+      $('#recordBtn').classList.remove('recording');
+      $('#recordBtn').textContent = '按住说话';
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      mediaRecorder = null;
+      audioChunks = [];
+    }
+    function formatTime(seconds) {
+      return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+    function startTimer() {
+      clearInterval(recordTimerId);
+      recordTimerId = setInterval(() => {
+        recordSeconds += 1;
+        $('#recordTimer').textContent = formatTime(recordSeconds);
+      }, 1000);
+    }
+    async function beginRecording() {
+      if (mediaRecorder) return;
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
+        mediaRecorder.onstop = () => stream.getTracks().forEach((track) => track.stop());
+        mediaRecorder.start();
+      } catch (error) {
+        mediaRecorder = null;
+        toast('当前环境无法调用麦克风，已进入演示录音模式');
+      }
+      $('#recordStatus').textContent = '正在录音，保持自然表达';
+      $('#recordBtn').classList.add('recording');
+      $('#recordBtn').textContent = '松手结束';
+      startTimer();
+    }
+    function endRecording() {
+      if (!$('#recordBtn').classList.contains('recording')) return;
+      clearInterval(recordTimerId);
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      mediaRecorder = null;
+      $('#recordBtn').classList.remove('recording');
+      $('#recordBtn').textContent = '按住说话';
+      $('#recordStatus').textContent = recordSeconds > 1 ? `已录入 ${formatTime(recordSeconds)}，可以提交` : '录音太短，请再试一次';
+    }
+    function startAnswer() {
+      clearInterval(prepTimerId);
+      resetRecorder();
+      showView('answerView');
+    }
+    function finishAnswer() {
+      if (recordSeconds < 2) {
+        toast('请先完成一段至少 2 秒的答题录音');
+        return;
+      }
+      endRecording();
+      toast('正在生成答题报告');
+      setTimeout(() => showView('resultView'), 650);
+    }
+
+    $('#startBtn').addEventListener('click', startPreparation);
+    $('#browseBtn').addEventListener('click', () => { renderQuestionBank(); showView('bankView'); });
+    $('#skipPrepBtn').addEventListener('click', startAnswer);
+    $('#changeQuestionBtn').addEventListener('click', () => {
+      currentQuestion = (currentQuestion + 1) % questions.length;
+      updateQuestion();
+      toast('已切换到下一道题');
+    });
+    $('#recordBtn').addEventListener('pointerdown', (event) => { event.preventDefault(); beginRecording(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((eventName) => $('#recordBtn').addEventListener(eventName, endRecording));
+    $('#finishBtn').addEventListener('click', finishAnswer);
+    $('#uploadBtn').addEventListener('click', () => $('#audioInput').click());
+    $('#audioInput').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      recordSeconds = Math.max(3, Math.min(180, Math.round(file.size / 12000)));
+      $('#recordTimer').textContent = formatTime(recordSeconds);
+      $('#recordStatus').textContent = `已上传 ${file.name}，可以提交`;
+      toast('录音已上传');
+    });
+    $('#retryBtn').addEventListener('click', startAnswer);
+    $('#nextBtn').addEventListener('click', () => { currentQuestion = (currentQuestion + 1) % questions.length; updateQuestion(); showView('homeView'); toast('已准备下一道题'); });
+    $('#reportBtn').addEventListener('click', () => toast('周报将在完成更多答题后生成'));
+    $('#historyTab').addEventListener('click', () => toast('练习记录功能将在下一版开放'));
+    $('#profileTab').addEventListener('click', () => toast('个人设置功能将在下一版开放'));
+    document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => { clearInterval(prepTimerId); resetRecorder(); showView('homeView'); }));
+    updateQuestion();
+    renderQuestionBank();
+  </script>
+</body>
+</html>
