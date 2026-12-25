@@ -311,7 +311,8 @@
   <script src="./question-bank.js"></script>
   <script>
     const questions = window.questionBank || [];
-    let currentQuestion = 0;
+    const dailyQuestionIndex = Math.floor(Date.now() / 86400000) % Math.max(1, questions.length);
+    let currentQuestion = dailyQuestionIndex;
     let prepTimerId = null;
     let prepSeconds = 30;
     let recordTimerId = null;
@@ -334,13 +335,16 @@
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.remove('show'), 2200);
     }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+    }
     function updateQuestion() {
       const q = questions[currentQuestion];
       $('#questionText').textContent = q.text;
       $('#prepQuestionText').textContent = q.text;
       $('#liveQuestionText').textContent = q.text;
-      $('#questionIndex').textContent = `今日第 ${currentQuestion + 1} 题`;
-      $('#questionSource').innerHTML = `${q.sourceLabel} · <a href="${q.sourceUrl}" target="_blank" rel="noopener">查看来源</a>`;
+      $('#questionIndex').textContent = currentQuestion === dailyQuestionIndex ? '每日一练' : `题库第 ${currentQuestion + 1} 题`;
+      $('#questionSource').innerHTML = `${escapeHtml(q.sourceLabel)} · <a href="${escapeHtml(q.sourceUrl)}" target="_blank" rel="noopener">查看来源</a>`;
       document.querySelectorAll('.tag-row').forEach((row) => {
         const tags = row.querySelectorAll('.tag');
         if (tags.length > 0) tags[0].textContent = q.type;
@@ -368,9 +372,9 @@
       $('#bankCount').textContent = `${filtered.length} / ${questions.length} 道题`;
       $('#questionList').innerHTML = filtered.length ? filtered.map(({ question: q, index }) => `
         <button class="bank-item" data-question-index="${index}">
-          <div class="bank-item-top"><span class="tag">${q.type}</span><span class="question-index">${q.province} · ${q.year}</span></div>
-          <div class="bank-item-title">${q.text}</div>
-          <div class="bank-item-source">${q.sourceLabel}</div>
+          <div class="bank-item-top"><span class="tag">${escapeHtml(q.type)}</span><span class="question-index">${escapeHtml(q.province)} · ${escapeHtml(q.year)}</span></div>
+          <div class="bank-item-title">${escapeHtml(q.text)}</div>
+          <div class="bank-item-source">${escapeHtml(q.sourceLabel)}</div>
         </button>
       `).join('') : '<div class="empty-state">没有找到匹配题目。<br />可以换一个关键词或筛选条件。</div>';
       document.querySelectorAll('[data-question-index]').forEach((button) => button.addEventListener('click', () => {
